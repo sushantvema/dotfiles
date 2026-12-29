@@ -13,7 +13,9 @@ style = "bold red"
 error_symbol = "[✖](bold red) "
 
 [cmd_duration]
-min_time = 10_000  # Show command duration over 10,000 milliseconds (=10 sec)
+min_time = 2_000  # Show command duration over 2,000 milliseconds (=2 sec); 0 = always
+show_milliseconds = false  # Rounded ("1s"), not "1.04s"
+style = "bold yellow"
 format = " took [$duration]($style)"
 
 [directory]
