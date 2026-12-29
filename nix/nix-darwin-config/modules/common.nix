@@ -22,16 +22,15 @@ in {
       pkgs.stow
       pkgs.tmux
       pkgs.just
+      pkgs.nushell
       pkgs.pnpm
       pkgs.tree
       pkgs.mise
       pkgs.pi-coding-agent
       pkgs.atuin
       pkgs.cmake
-      pkgs.cargo
-      pkgs.rustc
-      pkgs.rustfmt
-      pkgs.clippy
+      pkgs.rustup
+      pkgs.wasm-tools
       pkgs.mactop
       pkgs.neovim
       pkgs.zoxide
