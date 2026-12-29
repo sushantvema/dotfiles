@@ -149,6 +149,30 @@ Repository-local skills live in `.agents/skills/`. The `commit` skill at
 `.agents/skills/commit/SKILL.md` defines the Conventional Commits workflow,
 including scoped staging, privacy review, and verification before committing.
 
+## OMP
+
+`omp/config.yml` tracks the agent's portable settings and auto-approves standalone
+`rg` and `sed` Bash calls. Other commands retain `always-ask` approval behavior;
+pipelines and command chains do not receive these automatic approvals. These
+rules trust all arguments, including `sed -i` and `rg --pre`; they are not a sandbox.
+The default agent model is DeepSeek V4.1 Flash 1017 through OpenRouter
+(`openrouter/deepseek/deepseek-v4.1-flash-1017`).
+
+OMP reads `~/.omp/agent/config.yml` by default, not `~/.config/omp/config.yml`.
+After Stow exposes this repository's `omp/` directory at `~/.config/omp`, back up
+any existing `~/.omp/agent/config.yml` (or `config.yaml`) outside the agent directory,
+then link only the settings file:
+
+```sh
+mkdir -p ~/.omp/agent
+ln -s ~/.config/omp/config.yml ~/.omp/agent/config.yml
+omp config get bash.patterns --json
+```
+
+The link command refuses to overwrite an existing file. Keep sessions, databases,
+credentials, and MCP configuration outside dotfiles; do not symlink the entire
+agent directory. Settings changed through OMP will also update the tracked file.
+
 ## gh-dash
 
 From the repository root, create a local configuration without overwriting an existing one:
@@ -324,6 +348,7 @@ Now, we can explore the treasures of the [nix-darwin configuration options docum
   - pretty much anything that you can configure using the macOS UI or the `defaults` command in the terminal can be managed by nix-darwin
 - Optionally can enable support for Intel binaries in Apple Silicon Macs via configuring Rosetta as well as changing `nix.extraOptions`. Now you can build and run binaries for both CPUs... not much of a usecase for me tho most likely
 - There's also something called a "linux builder" which I won't explore for now
+- The shared configuration adds `/opt/homebrew/bin` and `/opt/homebrew/sbin` to `environment.systemPath` so shells can find the existing Apple Silicon Homebrew installation.
 
 Now - there is only a two step process to updating your system.
 

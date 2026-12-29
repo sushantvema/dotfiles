@@ -1,0 +1,63 @@
+modelRoles:
+  default: openrouter/deepseek/deepseek-v4.1-flash-1214
+symbolPreset: nerd
+composer:
+  shape: band
+  tokenRate: true
+theme:
+  dark: titanium
+  light: light
+setupVersion: 3
+defaultThinkingLevel: auto
+tools:
+  approvalMode: always-ask
+  approval:
+    edit: allow
+bash:
+  allowCompoundCommands: false
+  patterns:
+    - match: rg
+      approval: allow
+    - match: rg *
+      approval: allow
+    - match: sed
+      approval: allow
+    - match: sed *
+      approval: allow
+    - match: ls
+      approval: allow
+    - match: ls *
+      approval: allow
+    - match: git status
+      approval: allow
+    - match: git status *
+      approval: allow
+    - match: git diff
+      approval: allow
+    - match: git diff *
+      approval: allow
+    - match: tail
+      approval: allow
+    - match: tail *
+      approval: allow
+    - match: head
+      approval: allow
+    - match: head *
+      approval: allow
+    - match: jq
+      approval: allow
+    - match: jq *
+      approval: allow
+    - match: cat
+      approval: allow
+    - match: cat *
+      approval: allow
+completion:
+  notify: "on"
+error:
+  notify: "on"
+dev:
+  autoqaConsent: denied
+hideThinkingBlock: true
+update:
+  auto: false
