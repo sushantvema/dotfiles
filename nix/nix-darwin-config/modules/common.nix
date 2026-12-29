@@ -15,6 +15,7 @@ in {
       pkgs.gh
       pkgs.go
       pkgs.uv
+      pkgs.bat
       pkgs.git
       pkgs.fzf
       pkgs.prek
@@ -36,18 +37,20 @@ in {
       pkgs.zoxide
       pkgs.lazygit
       pkgs.ollama
-      pkgs.wezterm
       pkgs.ripgrep
       pkgs.gitleaks
       pkgs.starship
       pkgs.cdrtools
+      pkgs.aerospace
       pkgs.alacritty
       pkgs.nodejs_22
       pkgs.cursor-cli
       pkgs.typescript
       pkgs.fontconfig
       pkgs.vim-darwin
-      pkgs.aerospace
+      pkgs.pulumi-bin
+      pkgs.radio-active
+      pkgs.rust-analyzer
       pkgs.awscli2
       gcloud
       pkgs.ookla-speedtest
@@ -122,6 +125,26 @@ in {
 
   # The platform the configuration will be used on.
   nixpkgs.hostPlatform = "aarch64-darwin";
+
+  # radio-active pins pyradios 1.0.2, whose radios.py imports pkg_resources;
+  # setuptools 83 dropped that module, so patch the import out at build time.
+  nixpkgs.overlays = [
+    (final: prev: {
+      radio-active = prev.radio-active.override {
+        python3Packages = prev.python3Packages.override {
+          overrides = _pyFinal: pyPrev: {
+            pyradios = pyPrev.pyradios.overridePythonAttrs (old: {
+              postPatch = (old.postPatch or "") + ''
+                substituteInPlace pyradios/radios.py \
+                  --replace-fail "import pkg_resources" "from importlib.metadata import version as _dist_version" \
+                  --replace-fail "version = pkg_resources.get_distribution('pyradios').version" "version = _dist_version('pyradios')"
+              '';
+            });
+          };
+        };
+      };
+    })
+  ];
 
   nixpkgs.config.allowUnfree = true;
 
