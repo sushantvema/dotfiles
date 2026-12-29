@@ -1,0 +1,35 @@
+#!/bin/sh
+# Print the elapsed time of a pane's running command.
+# The zsh preexec hook stores its start in the pane option @cmd_start and
+# precmd clears it, so an empty value means no command is running.
+# $1 is a tmux pane id (status-right passes "#{pane_id}"), $2 the pane's
+# alternate-screen flag ("#{alternate_on}").
+pane=${1:-${TMUX_PANE:-}}
+alt=${2:-0}
+[ -n "$pane" ] || exit 0
+
+# Full-screen apps (nvim, less, man, htop, ...) own the pane indefinitely;
+# their runtime is not a command duration worth watching.
+[ "$alt" = 1 ] && exit 0
+
+# A shell in the foreground means the prompt is back; never trust a leftover
+# start time (e.g. a shell that was `exec`ed or killed before precmd ran).
+cmd=$(tmux display-message -p -t "$pane" '#{pane_current_command}' 2>/dev/null) || exit 0
+case $cmd in
+  ''|zsh|bash|sh|dash|ksh|fish) exit 0 ;;
+esac
+
+start=$(tmux show-options -pqv -t "$pane" @cmd_start 2>/dev/null) || exit 0
+[ -n "$start" ] || exit 0
+
+now=$(date +%s)
+elapsed=$((now - start))
+[ "$elapsed" -lt 0 ] && elapsed=0
+
+if [ "$elapsed" -ge 3600 ]; then
+  printf '⏱ %dh%02dm' $((elapsed / 3600)) $(((elapsed % 3600) / 60))
+elif [ "$elapsed" -ge 60 ]; then
+  printf '⏱ %dm%02ds' $((elapsed / 60)) $((elapsed % 60))
+else
+  printf '⏱ %ds' "$elapsed"
+fi
